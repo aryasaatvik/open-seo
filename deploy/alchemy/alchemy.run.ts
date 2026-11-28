@@ -284,11 +284,11 @@ const resolveSelfHostAccess = (
         applicationId: "SelfHostAccess",
         policyName: `open-seo${stageSuffix(stage)} users`,
         applicationName: `open-seo${stageSuffix(stage)}`,
-        // The workers.dev hostname stays the application's primary domain so
-        // an existing application updates in place; the custom domain is a
-        // second destination on the same application (one `aud`).
-        domain: `${workerName(stage)}.${subdomain}`,
-        extraDomain: customDomain || undefined,
+        // With a custom domain the Worker has no workers.dev route, and Access
+        // sends its post-login callback to the primary domain, so the custom
+        // domain must be primary. The application updates in place by id,
+        // keeping its `aud`.
+        domain: customDomain || `${workerName(stage)}.${subdomain}`,
         emails: allowedEmails,
         serviceTokenIds: serviceTokens.map((token) => token.id),
         managedOAuth: true,
